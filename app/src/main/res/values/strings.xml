@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Lector Voz</string>
+    <string name="servicio_pantalla">Lector Voz – Leer pantalla</string>
+    <string name="descripcion_pantalla">Pulsa el botón de accesibilidad para que lea en voz alta el texto de la pantalla. Púlsalo otra vez para parar.</string>
+</resources>

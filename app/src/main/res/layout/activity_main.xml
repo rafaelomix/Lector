@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <!-- ================= VOZ ================= -->
+        <TextView style="@style/TextAppearance.Material3.TitleLarge"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="🗣️ Voz" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:text="Idioma y origen" />
+        <Spinner android:id="@+id/spOrigen"
+            android:layout_width="match_parent" android:layout_height="48dp" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:text="Voz (persona)" />
+        <Spinner android:id="@+id/spVoz"
+            android:layout_width="match_parent" android:layout_height="48dp" />
+
+        <TextView android:id="@+id/tvVelocidad"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:text="Velocidad" />
+        <SeekBar android:id="@+id/sbVelocidad"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:max="30" />
+
+        <TextView android:id="@+id/tvTono"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:text="Tono (más grave ↔ más agudo)" />
+        <SeekBar android:id="@+id/sbTono"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:max="30" />
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <Button android:id="@+id/btProbar"
+                android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                android:text="Probar voz" />
+            <Button android:id="@+id/btMasVoces" style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                android:layout_marginStart="8dp" android:text="Más voces" />
+        </LinearLayout>
+
+        <!-- ================= PDF ================= -->
+        <TextView style="@style/TextAppearance.Material3.TitleLarge"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="24dp" android:text="📄 PDF" />
+
+        <Button android:id="@+id/btAbrir"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Abrir PDF" />
+
+        <TextView android:id="@+id/tvPdf"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" android:text="Ningún PDF abierto" />
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:gravity="center_vertical"
+            android:orientation="horizontal">
+            <Button android:id="@+id/btPagAnt" style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="◀" />
+            <EditText android:id="@+id/etPagina"
+                android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                android:gravity="center" android:hint="Página" android:inputType="number"
+                android:imeOptions="actionGo" />
+            <Button android:id="@+id/btPagSig" style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="▶" />
+        </LinearLayout>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <Button android:id="@+id/btAtras" style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                android:text="⏪ Frase" />
+            <Button android:id="@+id/btPlay"
+                android:layout_width="0dp" android:layout_weight="1.4" android:layout_height="wrap_content"
+                android:layout_marginStart="6dp" android:layout_marginEnd="6dp"
+                android:text="▶ Leer" />
+            <Button android:id="@+id/btAdelante" style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                android:text="Frase ⏩" />
+        </LinearLayout>
+
+        <Button android:id="@+id/btParar" style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="⏹ Parar" />
+
+        <TextView android:id="@+id/tvFrase"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:background="#1A1565C0" android:padding="12dp"
+            android:textSize="17sp" android:textIsSelectable="true"
+            android:text="" />
+
+        <!-- ================= MENSAJES ================= -->
+        <TextView style="@style/TextAppearance.Material3.TitleLarge"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="24dp" android:text="💬 Mensajes" />
+
+        <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/swNotif"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Leer en voz alta los mensajes que lleguen" />
+        <CheckBox android:id="@+id/cbSoloMensajeria"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Solo apps de mensajes (WhatsApp, Telegram, SMS, Gmail…)" />
+        <CheckBox android:id="@+id/cbSoloAuris"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Solo con auriculares / Bluetooth conectados" />
+        <Button android:id="@+id/btPermNotif" style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Dar permiso de notificaciones" />
+        <TextView android:id="@+id/tvEstadoNotif"
+            android:layout_width="match_parent" android:layout_height="wrap_content" />
+
+        <!-- ================= PANTALLA ================= -->
+        <TextView style="@style/TextAppearance.Material3.TitleLarge"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="24dp" android:text="📱 Pantalla" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Activa «Lector Voz – Leer pantalla» en Accesibilidad. Aparecerá un botón flotante (o el gesto de accesibilidad): púlsalo en cualquier app y te leerá lo que hay en pantalla. Púlsalo otra vez para parar." />
+        <Button android:id="@+id/btPermPantalla" style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Activar lectura de pantalla" />
+        <TextView android:id="@+id/tvEstadoPantalla"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginBottom="32dp" />
+
+    </LinearLayout>
+</ScrollView>
