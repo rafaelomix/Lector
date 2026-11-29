@@ -29,6 +29,13 @@ object Lector {
         if (tts != null) return
         val app = ctx.applicationContext
         appCtx = app
+        AzureTts.alInicio = { id -> oyentes.toList().forEach { it.onInicio(id) } }
+        AzureTts.alFin = { id -> oyentes.toList().forEach { it.onFin(id) } }
+        AzureTts.alError = { restantes, motivo ->
+            // Sin internet o clave mal: seguir con la voz del móvil
+            android.widget.Toast.makeText(app, "Voz online no disponible ($motivo). Uso la del móvil.", android.widget.Toast.LENGTH_LONG).show()
+            restantes.forEachIndexed { i, (t, id) -> hablarLocal(t, id, flush = i == 0) }
+        }
         tts = TextToSpeech(app) { estado ->
             main.post {
                 if (estado == TextToSpeech.SUCCESS) {
@@ -70,12 +77,12 @@ object Lector {
 
     fun aplicarAjustes(ctx: Context) {
         val t = tts ?: return
-        val nombre = Ajustes.voz(ctx)
+        val nombre = Ajustes.voz(ctx, "local")
         val voz = voces().firstOrNull { it.name == nombre }
         if (voz != null) {
             t.voice = voz
         } else {
-            val tag = Ajustes.origen(ctx)
+            val tag = Ajustes.origen(ctx, "local") ?: Ajustes.origen(ctx, "azure")
             t.language = if (tag != null) Locale.forLanguageTag(tag) else Locale.getDefault()
         }
         t.setSpeechRate(Ajustes.velocidad(ctx))
@@ -84,9 +91,29 @@ object Lector {
 
     /** Habla un texto. flush=true corta lo que esté sonando; false lo pone a la cola. */
     fun hablar(texto: String, id: String, flush: Boolean = true) {
+        val c = appCtx
+        if (c != null && Ajustes.esAzure(c) && !AzureTts.enFallo()) {
+            if (flush) tts?.stop()
+            val trozos = if (texto.length > 2000) PdfTexto.trocear(texto, 1500) else listOf(texto)
+            trozos.forEachIndexed { i, tr ->
+                AzureTts.hablar(c, tr, if (trozos.size == 1) id else "${id}_$i", flush && i == 0)
+            }
+            return
+        }
+        if (flush) AzureTts.parar()
+        hablarLocal(texto, id, flush)
+    }
+
+    /** Descarga por adelantado la siguiente frase (solo voz online) para que no haya pausas. */
+    fun precargar(texto: String) {
+        val c = appCtx ?: return
+        if (Ajustes.esAzure(c) && !AzureTts.enFallo()) AzureTts.precargar(c, texto)
+    }
+
+    private fun hablarLocal(texto: String, id: String, flush: Boolean) {
         if (!listo) {
             appCtx?.let { init(it) }
-            pendientes.add { hablar(texto, id, flush) }
+            pendientes.add { hablarLocal(texto, id, flush) }
             return
         }
         val t = tts ?: return
@@ -99,7 +126,10 @@ object Lector {
         }
     }
 
-    fun hablando(): Boolean = tts?.isSpeaking == true
+    fun hablando(): Boolean = tts?.isSpeaking == true || AzureTts.hablando()
 
-    fun parar() { tts?.stop() }
+    fun parar() {
+        tts?.stop()
+        AzureTts.parar()
+    }
 }

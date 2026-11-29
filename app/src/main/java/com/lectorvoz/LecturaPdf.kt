@@ -99,6 +99,10 @@ object LecturaPdf : Lector.Oyente {
         val id = "pdf_${pagina}_$trozo"
         idActual = id
         Lector.hablar(f, id, flush)
+        // Preparar la siguiente frase (voz online) para que no haya cortes
+        val sig = trozos.getOrNull(trozo + 1)
+            ?: paginas.getOrNull(pagina + 1)?.let { PdfTexto.trocear(it).firstOrNull() }
+        if (sig != null) Lector.precargar(sig)
     }
 
     private fun terminar() {

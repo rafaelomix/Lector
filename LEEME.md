@@ -19,6 +19,15 @@ La pestaña *Actions* compila sola ("Compilar APK") y deja `app-debug.apk` para 
 Si Android 13+ dice "Ajuste restringido": Ajustes › Aplicaciones › Lector Voz › ⋮ (arriba a la derecha)
 › "Permitir ajustes restringidos", y vuelve a activarlo.
 
+## Voces online (acento argentino, etc.)
+1. Entra en portal.azure.com con una cuenta Microsoft (pide tarjeta al registrarte, pero el plan F0 es gratis).
+2. "Crear un recurso" › busca **Voz** (Speech) › Crear. Plan de tarifa: **Free F0**. Región: West Europe.
+3. Cuando se cree: "Claves y punto de conexión" › copia **CLAVE 1** y la **Ubicación/Región** (westeurope).
+4. En la app: marca "Voces online de Microsoft Azure", pega la clave y la región › "Conectar y cargar voces".
+5. Idioma y origen: **Español (Argentina)** › voz **Elena · mujer** (o la que prefieras) › Probar voz.
+
+Si no hay internet o falla la clave, la app sigue leyendo con la voz del móvil.
+
 ## Notas
 - Recuerda el último PDF y la página por la que ibas.
 - También puedes "Compartir" un PDF o un texto desde otra app hacia Lector Voz.

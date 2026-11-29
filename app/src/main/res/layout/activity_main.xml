@@ -15,6 +15,36 @@
             android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:text="🗣️ Voz" />
 
+        <RadioGroup android:id="@+id/rgMotor"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical">
+            <RadioButton android:id="@+id/rbLocal"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="Voces del móvil (sin internet)" />
+            <RadioButton android:id="@+id/rbAzure"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="Voces online de Microsoft Azure (más acentos: Argentina, México, Colombia…)" />
+        </RadioGroup>
+
+        <LinearLayout android:id="@+id/llAzure"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:visibility="gone"
+            android:background="#1400897B" android:padding="10dp">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="En portal.azure.com crea un recurso «Voz» / «Speech» (plan gratuito F0). En «Claves y punto de conexión» copia la CLAVE 1 y la UBICACIÓN/REGIÓN (p. ej. westeurope)." />
+            <EditText android:id="@+id/etClave"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:hint="Clave de Azure" android:inputType="textPassword" />
+            <EditText android:id="@+id/etRegion"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:hint="Región (westeurope)" android:inputType="text" />
+            <Button android:id="@+id/btConectarAzure"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="Conectar y cargar voces" />
+            <TextView android:id="@+id/tvAzure"
+                android:layout_width="match_parent" android:layout_height="wrap_content" />
+        </LinearLayout>
+
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:layout_marginTop="8dp" android:text="Idioma y origen" />
         <Spinner android:id="@+id/spOrigen"

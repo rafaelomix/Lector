@@ -17,6 +17,7 @@ import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
+import android.widget.RadioGroup
 import android.widget.SeekBar
 import android.widget.Spinner
 import android.widget.TextView
@@ -43,10 +44,11 @@ class MainActivity : AppCompatActivity(), Lector.Oyente {
     private lateinit var btPlay: Button
     private lateinit var tvEstadoNotif: TextView
     private lateinit var tvEstadoPantalla: TextView
+    private lateinit var tvAzure: TextView
 
-    private var todasVoces: List<Voice> = emptyList()
+    private var todasVoces: List<VozInfo> = emptyList()
     private var origenes: List<Locale> = emptyList()
-    private var vocesOrigen: List<Voice> = emptyList()
+    private var vocesOrigen: List<VozInfo> = emptyList()
     private var cargandoPdf = false
     private val hilo = Executors.newSingleThreadExecutor()
 
@@ -79,7 +81,9 @@ class MainActivity : AppCompatActivity(), Lector.Oyente {
         btPlay = findViewById(R.id.btPlay)
         tvEstadoNotif = findViewById(R.id.tvEstadoNotif)
         tvEstadoPantalla = findViewById(R.id.tvEstadoPantalla)
+        tvAzure = findViewById(R.id.tvAzure)
 
+        configurarMotor()
         configurarVoz()
         configurarPdf()
         configurarMensajes()
@@ -92,7 +96,7 @@ class MainActivity : AppCompatActivity(), Lector.Oyente {
         if (Build.VERSION.SDK_INT >= 33) pedirNotifPermiso.launch(Manifest.permission.POST_NOTIFICATIONS)
 
         Lector.addOyente(this)
-        if (Lector.listo) cargarVoces()
+        if (Lector.listo || Ajustes.motor(this) == "azure") cargarVoces()
 
         val vieneDeOtraApp = savedInstanceState == null && manejarIntent(intent)
         if (!vieneDeOtraApp && !LecturaPdf.hayDocumento) {
@@ -160,7 +164,7 @@ class MainActivity : AppCompatActivity(), Lector.Oyente {
         spVoz.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(p: AdapterView<*>?, v: View?, pos: Int, id: Long) {
                 val voz = vocesOrigen.getOrNull(pos) ?: return
-                Ajustes.setVoz(this@MainActivity, voz.name)
+                Ajustes.setVoz(this@MainActivity, voz.id)
                 Lector.aplicarAjustes(this@MainActivity)
             }
             override fun onNothingSelected(p: AdapterView<*>?) {}
@@ -207,10 +211,29 @@ class MainActivity : AppCompatActivity(), Lector.Oyente {
         return n.replaceFirstChar { it.uppercase() }
     }
 
+    /** Voz común a los dos motores (móvil y Azure). */
+    private data class VozInfo(val id: String, val locale: Locale, val etiqueta: String)
+
     private fun cargarVoces() {
-        todasVoces = Lector.voces()
+        val azure = Ajustes.motor(this) == "azure"
+        todasVoces = if (azure) {
+            AzureTts.vocesGuardadas(this).map { v ->
+                val g = if (v.genero.isNotEmpty()) " · ${v.genero}" else ""
+                VozInfo(v.id, v.locale, "${v.nombre}$g")
+            }
+        } else {
+            Lector.voces().map { v ->
+                val red = if (v.isNetworkConnectionRequired) " · internet" else ""
+                VozInfo(v.name, v.locale, "${generoDe(v)}$red  (${v.name})")
+            }.groupBy { it.locale.toLanguageTag() }.values.flatMap { grupo ->
+                grupo.mapIndexed { i, v -> v.copy(etiqueta = "Voz ${i + 1}${v.etiqueta}") }
+            }
+        }
         if (todasVoces.isEmpty()) {
-            tvFrase.text = "No hay voces instaladas. Pulsa «Más voces» e instala la voz de Google."
+            origenes = emptyList(); vocesOrigen = emptyList()
+            spOrigen.adapter = null; spVoz.adapter = null
+            if (azure) tvAzure.text = "Escribe la clave y la región y pulsa «Conectar y cargar voces»."
+            else tvFrase.text = "No hay voces instaladas. Pulsa «Más voces» e instala la voz de Google."
             return
         }
         origenes = todasVoces.map { it.locale }
@@ -219,7 +242,7 @@ class MainActivity : AppCompatActivity(), Lector.Oyente {
         spOrigen.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item,
             origenes.map { nombreLocale(it) })
 
-        val guardado = Ajustes.origen(this)
+        val guardado = Ajustes.origen(this) ?: if (azure) "es-AR" else null
         var idx = origenes.indexOfFirst { it.toLanguageTag() == guardado }
         if (idx < 0) idx = origenes.indexOfFirst { it.language == Locale.getDefault().language && it.country == Locale.getDefault().country }
         if (idx < 0) idx = origenes.indexOfFirst { it.language == "es" }
@@ -230,13 +253,9 @@ class MainActivity : AppCompatActivity(), Lector.Oyente {
 
     private fun rellenarVoces(loc: Locale) {
         vocesOrigen = todasVoces.filter { it.locale.toLanguageTag() == loc.toLanguageTag() }
-        val etiquetas = vocesOrigen.mapIndexed { i, v ->
-            val genero = generoDe(v)
-            val red = if (v.isNetworkConnectionRequired) " · internet" else ""
-            "Voz ${i + 1}$genero$red  (${v.name})"
-        }
-        spVoz.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, etiquetas)
-        val idx = vocesOrigen.indexOfFirst { it.name == Ajustes.voz(this) }
+        spVoz.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item,
+            vocesOrigen.map { it.etiqueta })
+        val idx = vocesOrigen.indexOfFirst { it.id == Ajustes.voz(this) }
         if (idx >= 0) spVoz.setSelection(idx)
     }
 
@@ -247,6 +266,35 @@ class MainActivity : AppCompatActivity(), Lector.Oyente {
             "female" in s || "mujer" in s -> " · mujer"
             "male" in s || "hombre" in s -> " · hombre"
             else -> ""
+        }
+    }
+
+    private fun configurarMotor() {
+        val rg = findViewById<RadioGroup>(R.id.rgMotor)
+        val ll = findViewById<View>(R.id.llAzure)
+        val etClave = findViewById<EditText>(R.id.etClave)
+        val etRegion = findViewById<EditText>(R.id.etRegion)
+        etClave.setText(Ajustes.azureClave(this))
+        etRegion.setText(Ajustes.azureRegion(this))
+        val azure = Ajustes.motor(this) == "azure"
+        rg.check(if (azure) R.id.rbAzure else R.id.rbLocal)
+        ll.visibility = if (azure) View.VISIBLE else View.GONE
+
+        rg.setOnCheckedChangeListener { _, id ->
+            val esAzure = id == R.id.rbAzure
+            LecturaPdf.pausa(this)
+            Lector.parar()
+            Ajustes.setMotor(this, if (esAzure) "azure" else "local")
+            ll.visibility = if (esAzure) View.VISIBLE else View.GONE
+            cargarVoces()
+        }
+        findViewById<Button>(R.id.btConectarAzure).setOnClickListener {
+            Ajustes.setAzure(this, etClave.text.toString(), etRegion.text.toString())
+            tvAzure.text = "Conectando…"
+            AzureTts.descargarVoces(this) { _, msg ->
+                tvAzure.text = msg
+                cargarVoces()
+            }
         }
     }
 

@@ -8,11 +8,23 @@ object Ajustes {
     private fun p(c: Context): SharedPreferences =
         c.applicationContext.getSharedPreferences("ajustes", Context.MODE_PRIVATE)
 
-    fun voz(c: Context): String? = p(c).getString("voz", null)
-    fun setVoz(c: Context, v: String?) = p(c).edit().putString("voz", v).apply()
+    /** "local" = voces del móvil, "azure" = voces online de Microsoft Azure. */
+    fun motor(c: Context): String = p(c).getString("motor", "local") ?: "local"
+    fun setMotor(c: Context, v: String) = p(c).edit().putString("motor", v).apply()
+    fun esAzure(c: Context) = motor(c) == "azure" && azureClave(c).isNotBlank()
 
-    fun origen(c: Context): String? = p(c).getString("origen", null)
-    fun setOrigen(c: Context, v: String?) = p(c).edit().putString("origen", v).apply()
+    fun voz(c: Context, m: String = motor(c)): String? = p(c).getString("voz_$m", null)
+    fun setVoz(c: Context, v: String?, m: String = motor(c)) = p(c).edit().putString("voz_$m", v).apply()
+
+    fun origen(c: Context, m: String = motor(c)): String? = p(c).getString("origen_$m", null)
+    fun setOrigen(c: Context, v: String?, m: String = motor(c)) = p(c).edit().putString("origen_$m", v).apply()
+
+    fun azureClave(c: Context): String = p(c).getString("azureClave", "") ?: ""
+    fun azureRegion(c: Context): String = (p(c).getString("azureRegion", "") ?: "").ifBlank { "westeurope" }
+    fun setAzure(c: Context, clave: String, region: String) =
+        p(c).edit().putString("azureClave", clave.trim()).putString("azureRegion", region.trim().lowercase()).apply()
+    fun azureVocesJson(c: Context): String? = p(c).getString("azureVoces", null)
+    fun setAzureVocesJson(c: Context, v: String?) = p(c).edit().putString("azureVoces", v).apply()
 
     fun velocidad(c: Context): Float = p(c).getFloat("velocidad", 1.0f)
     fun setVelocidad(c: Context, v: Float) = p(c).edit().putFloat("velocidad", v).apply()
